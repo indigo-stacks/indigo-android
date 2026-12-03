@@ -25,6 +25,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -46,7 +50,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.example.indigo.components.EmptyState
@@ -58,6 +65,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.Serializable
 
 @Serializable data object NotesListRoute : NavKey
@@ -78,7 +86,26 @@ fun NotesListScreen(
     viewModel: NotesListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    NotesListContent(state, viewModel::send, onAccountClick, onNewNote, onOpenNote)
+    val host = remember { SnackbarHostState() }
+    val owner = LocalLifecycleOwner.current
+    val deleted = stringResource(R.string.notes_list_note_deleted)
+    val undo = stringResource(R.string.notes_list_undo)
+    LaunchedEffect(viewModel, owner, deleted, undo) {
+        owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.events.collectLatest { event ->
+                when (event) {
+                    is NotesListEvent.Deleted -> {
+                        val result =
+                            host.showSnackbar(deleted, undo, duration = SnackbarDuration.Long)
+                        if (result == SnackbarResult.ActionPerformed) {
+                            viewModel.send(NotesListAction.UndoDelete(event.note))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    NotesListContent(state, viewModel::send, onAccountClick, onNewNote, onOpenNote, host)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,9 +116,11 @@ fun NotesListContent(
     onAccountClick: () -> Unit,
     onNewNote: () -> Unit,
     onOpenNote: (UUID) -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val newNoteLabel = stringResource(R.string.notes_list_new_note)
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.notes_list_notes_title)) },
@@ -139,7 +168,7 @@ fun NotesListContent(
                             NoteRow(
                                 note,
                                 { onOpenNote(note.id) },
-                                { onAction(NotesListAction.Delete(note.id)) },
+                                { onAction(NotesListAction.Delete(note)) },
                             )
                             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                         }

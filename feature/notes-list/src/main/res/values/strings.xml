@@ -5,8 +5,10 @@
     <string name="notes_list_no_notes">No Notes</string>
     <string name="notes_list_no_notes_description">Tap New note to create your first note.</string>
     <string name="notes_list_delete_note">Delete note</string>
+    <string name="notes_list_note_deleted">Note deleted</string>
+    <string name="notes_list_undo">Undo</string>
     <string name="notes_list_note_actions">Note actions</string>
-    <string name="notes_list_notes_error">Could not load or delete notes. Try again.</string>
+    <string name="notes_list_notes_error">Could not load or change notes. Try again.</string>
     <string name="notes_list_retry">Retry</string>
     <string name="notes_list_just_now">Just now</string>
     <plurals name="notes_list_minutes_ago"><item quantity="one">%d minute ago</item><item quantity="other">%d minutes ago</item></plurals>

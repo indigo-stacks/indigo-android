@@ -22,7 +22,7 @@ class NotesListViewModelTest {
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun `list keeps repository ordering and observes deletes`() = runTest {
+    fun `undo restores the deleted note to its original position`() = runTest {
         val repository = FakeNotesRepository()
         val first =
             Note(
@@ -37,8 +37,14 @@ class NotesListViewModelTest {
         viewModel.state.test {
             assertTrue(awaitItem().isLoading)
             assertEquals(listOf(first, second), awaitItem().notes)
-            viewModel.send(NotesListAction.Delete(first.id))
-            assertEquals(listOf(second), awaitItem().notes)
+            val list = this
+            viewModel.events.test {
+                viewModel.send(NotesListAction.Delete(first))
+                assertEquals(listOf(second), list.awaitItem().notes)
+                val deleted = awaitItem() as NotesListEvent.Deleted
+                viewModel.send(NotesListAction.UndoDelete(deleted.note))
+                assertEquals(listOf(first, second), list.awaitItem().notes)
+            }
         }
     }
 
