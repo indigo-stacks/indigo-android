@@ -51,9 +51,33 @@ editor. On phones, the editor opens on its own screen.
    ```
 
    `build` runs assembly, unit tests, formatting checks, and lint. Release uses R8
-   and resource shrinking. The release APK is unsigned; configure signing before
-   distribution. CI installs JDK 21 and 25, uses 25 to run the Gradle wrapper,
-   and installs the same Android platform and build-tools.
+   and resource shrinking. CI installs JDK 21 and 25, uses 25 to run the Gradle
+   wrapper, and installs the same Android platform and build-tools.
+
+### Optional release signing
+
+Release APKs are unsigned by default. To sign one, use an existing keystore or
+create one outside the repository. This command prompts for the password:
+
+```sh
+keytool -genkeypair -keystore "$HOME/indigo-release.p12" -storetype PKCS12 \
+  -alias release -keyalg RSA -keysize 3072 -validity 10000
+```
+
+Set all four values in your user `~/.gradle/gradle.properties`, or use the
+environment variables below. Each Gradle property takes precedence over its
+environment variable. Never commit keystores or passwords.
+
+| Gradle property | Environment fallback | Value |
+| --- | --- | --- |
+| `indigo.signing.storeFile` | `INDIGO_SIGNING_STORE_FILE` | Absolute path or path relative to the repository root |
+| `indigo.signing.storePassword` | `INDIGO_SIGNING_STORE_PASSWORD` | Keystore password |
+| `indigo.signing.keyAlias` | `INDIGO_SIGNING_KEY_ALIAS` | Key alias (`release` in the example) |
+| `indigo.signing.keyPassword` | `INDIGO_SIGNING_KEY_PASSWORD` | Key password (the keystore password for the example) |
+
+Run `mise exec -- ./gradlew :app:assembleRelease`. If any value is missing or
+blank, the APK stays unsigned. Before distribution, run `apksigner verify` from
+the Android SDK build-tools on `app/build/outputs/apk/release/app-release.apk`.
 
 ### Theme colors
 

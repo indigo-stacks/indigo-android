@@ -23,6 +23,11 @@ mise exec -- ./gradlew :app:assembleRelease
 mise exec -- ./gradlew :app:installDebug
 ```
 
+Release APKs stay unsigned unless all four signing values are set. See
+[Optional release signing](README.md#optional-release-signing) for the Gradle
+properties and environment fallbacks. Keep keystores and passwords outside the
+repository; use a throwaway key for signing checks.
+
 Run Spotless before every commit. Verify release shrinking after reflection or
 serialization changes. Use the wrapper (Gradle 9.9.2), not a system Gradle. AGP 9
 provides Kotlin: never apply `org.jetbrains.kotlin.android` or disable the new
