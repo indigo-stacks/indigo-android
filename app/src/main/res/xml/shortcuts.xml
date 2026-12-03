@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_note"
+        android:shortcutShortLabel="@string/new_note"
+        android:icon="@drawable/ic_new_note">
+        <intent
+            android:action="com.example.indigo.action.NEW_NOTE"
+            android:targetPackage="com.example.indigo"
+            android:targetClass="com.example.indigo.MainActivity" />
+    </shortcut>
+</shortcuts>

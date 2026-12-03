@@ -6,7 +6,7 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [ ] Add a New note launcher shortcut (Tasker #586) (Goal ebe4d55eb74e)
+- [x] Add a New note launcher shortcut (Tasker #586) (Goal ebe4d55eb74e)
   Scope: `app/res/xml/shortcuts.xml` with one shortcut (label in app strings, monochrome icon) on MainActivity. MainActivity reads the intent (onCreate and onNewIntent) and hands a start destination to IndigoRoot; root builds [NotesListRoute, new-note route]. No general deep-link router.
   Decision (after #584): keep the default launch mode; static shortcuts start with NEW_TASK | CLEAR_TASK, so the destination arrives in onCreate. Apply it only when `savedInstanceState == null`, so rotation and process death restore the saved stack. Reuse root's rule that replaces a top NoteEditorRoute. Keep the action constant in app. `shortcuts.xml` holds literal `com.example.indigo` names; #589 rewrites them.
   Acceptance: the shortcut opens a new note from a cold and a warm start; back goes to the list; a second launch does not stack duplicate editors; rotation and process death keep the editor without opening another; `./gradlew build` passes.
