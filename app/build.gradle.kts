@@ -23,4 +23,5 @@ dependencies {
     implementation(project(":feature:root"))
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
+    implementation(libs.core.splashscreen)
 }

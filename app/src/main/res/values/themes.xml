@@ -1,8 +1,14 @@
 <resources>
-    <style name="Theme.Indigo" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.Indigo" parent="android:style/Theme.DeviceDefault.DayNight">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+    <style name="Theme.Indigo.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Indigo</item>
     </style>
     <color name="launcher_background">#E4DFFF</color>
 </resources>

@@ -14,10 +14,11 @@ class RootViewModel @Inject constructor(session: SessionRepository) : ViewModel(
     val state = session.authState
 }
 
-/** Loading never forces navigation or blocks local notes. */
+/** Account navigation requires a known session identity. */
 internal fun accountDestination(state: AuthState): NavKey? =
     when (state) {
-        AuthState.Loading -> null
+        AuthState.Loading,
+        AuthState.Unavailable -> null
         AuthState.SignedOut -> AuthRoute
         is AuthState.SignedIn -> AccountRoute
     }
