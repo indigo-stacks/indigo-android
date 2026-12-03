@@ -1,0 +1,55 @@
+# TODO
+
+Mirror of the Tasker project `indigo-android`. Goal order (owner): #582, #588,
+#583, #585, #584, #586, #581, #589, #587. A task is ready only when every task in
+its **Blocked by:** line is done.
+
+## Ready
+
+- [ ] Generate a full brand color scheme and make dynamic color opt-in (Tasker #582) (Goal ebe4d55eb74e)
+  Problem: minSdk is 31, so the `Build.VERSION_CODES.S` check in `components/IndigoTheme.kt` is always true and dynamic color always replaces the brand palette. LightColors/DarkColors set only primary, onPrimary and secondary; other roles fall back to the Material baseline purple.
+  Scope: generate complete light and dark ColorSchemes (all roles, including surface containers) from seed #4F46A5 with Material Theme Builder; keep them in components. Default `dynamicColor` to false and document how a clone turns it on. Remove the redundant SDK check. Keep previews on the static scheme. #583 reuses the background/surface values for the window background, so keep one Color definition per role.
+  Acceptance: previews and the app show the indigo scheme on API 31+ in light and dark; contrast is acceptable for text roles; `./gradlew build` passes.
+  Blocked by: none
+- [ ] Offer Undo after deleting a note (Tasker #585) (Goal ebe4d55eb74e)
+  Problem: deleting from the notes list (overflow menu or accessibility action) removes the note at once with no way back.
+  Scope: after delete, show a Snackbar "Note deleted" with an Undo action from the notes list Scaffold, as a Channel-backed `NotesListEvent` collected in `repeatOnLifecycle`. Undo restores the same note (same id, createdAt, updatedAt) with the existing `NotesRepository.upsert(note)`; no new repository method. Strings in `notes_list_` resources. Decision: list delete only; editor delete stays as is.
+  Acceptance: delete then Undo brings the note back in the same sort position; snackbar text is accessible; `./gradlew build` passes.
+  Blocked by: none
+- [ ] Show notes list and editor side by side on large screens (Tasker #584) (Goal ebe4d55eb74e)
+  Goal: a list-detail layout on tablets, foldables and desktop windows with the Navigation 3 adaptive scene strategy (material3-adaptive-navigation3 `ListDetailSceneStrategy`).
+  Scope: mark NotesListRoute as the list pane and the editor route as the detail pane via entry metadata in feature/root (features stay unaware of each other). Add a placeholder detail pane ("Select a note", `root_` string) when no note is open. Opening another note replaces the editor entry. On compact width, behavior and back stack stay as now. Root keeps owning the saved back stack. Add the dependency through the version catalog and the root build file only.
+  Acceptance: on a large-screen emulator the list and editor show together; opening another note replaces the detail pane; back and predictive back work; rotation and process death keep the open note; phone layout unchanged; `./gradlew build` passes.
+  Blocked by: none
+- [ ] Add optional release signing from Gradle properties (Tasker #581) (Goal ebe4d55eb74e)
+  Problem: `:app:assembleRelease` makes an unsigned APK, and README only says to configure signing before distribution.
+  Scope: create a release signingConfig only when all four of `indigo.signing.storeFile`, `indigo.signing.storePassword`, `indigo.signing.keyAlias`, `indigo.signing.keyPassword` are set (Gradle properties, with env fallbacks `INDIGO_SIGNING_STORE_FILE`, `INDIGO_SIGNING_STORE_PASSWORD`, `INDIGO_SIGNING_KEY_ALIAS`, `INDIGO_SIGNING_KEY_PASSWORD`). Unsigned stays the default. Never commit secrets; test with a throwaway keystore outside the worktree. Document the names and a keytool command in README.
+  Acceptance: release builds unsigned without properties and signed with them (`apksigner verify`); `./gradlew build` passes.
+  Blocked by: none
+
+## Not ready
+
+- [ ] Design a real launcher icon (Tasker #588) (Goal ebe4d55eb74e)
+  Blocked by #582.
+  Scope: adaptive foreground (density-bucketed WebP or PNG) made from the Indigo hyacinth artwork (owner decision: `indigo-fullstack/public/icon.png`, no other artwork), a background, and a dedicated monochrome silhouette layer, all inside the safe zone; optional Play Store 512 px icon. Reuse it for the splash icon.
+  Acceptance: icon looks right with circle, squircle and themed-icon masks on the lane emulator; release build includes it.
+- [ ] Remove the white launch flash in dark mode and add a splash screen (Tasker #583) (Goal ebe4d55eb74e)
+  Blocked by #582, #588.
+  Scope: parent `android:Theme.DeviceDefault.DayNight` (no Material Components dependency) with a window background color that has a `values-night` variant equal to the #582 background roles. Add core-splashscreen with `Theme.Indigo.Starting`, call `installSplashScreen()` in MainActivity, get the activity-scoped RootViewModel with `by viewModels()`, and keep the splash while its state is `AuthState.Loading`. Splash icon uses the launcher foreground. Remove `windowLightStatusBar=false`.
+  Acceptance: cold start in dark mode shows no white frame (lane emulator); light mode unchanged; splash ends when the session leaves Loading; `:app:assembleRelease` passes.
+- [ ] Add a New note launcher shortcut (Tasker #586) (Goal ebe4d55eb74e)
+  Blocked by #584.
+  Scope: `app/res/xml/shortcuts.xml` with one shortcut (label in app strings, monochrome icon) on MainActivity. MainActivity reads the intent (onCreate and onNewIntent) and hands a start destination to IndigoRoot; root builds [NotesListRoute, new-note route]. No general deep-link router.
+  Acceptance: the shortcut opens a new note from a cold and a warm start; back goes to the list; a second launch does not stack duplicate editors; `./gradlew build` passes.
+- [ ] Add a script that renames the template package (Tasker #589) (Goal ebe4d55eb74e)
+  Blocked by #581, #583, #584, #585, #586, #588.
+  Scope: `scripts/rename` (POSIX sh or small script, no extra installs) that validates the new package, updates IndigoConfig, moves source and test directories, rewrites package/import lines, renames `core/schemas/com.example.indigo.core.data.IndigoDatabase`, updates the app label, refuses if already renamed, and prints what changed. Document in README Setup step 3 and AGENTS.md Configuration. Test only on a temporary copy.
+  Acceptance: on a fresh copy, run the script, then `./gradlew spotlessApply build :app:assembleRelease` pass and `grep -r com.example.indigo` finds nothing outside docs.
+- [ ] Add screenshots to the README (Tasker #587) (Goal ebe4d55eb74e)
+  Blocked by #582, #583, #584.
+  Scope: capture the notes list, note editor, auth screen and large-screen list-detail view in light and dark from the lane emulator with sample notes; store under `docs/images` (compressed PNG or WebP); add a short gallery near the top of README.md.
+  Acceptance: images render on GitHub in both themes (`<picture>` with prefers-color-scheme or side-by-side pairs); total image size stays small.
+- Tasker #579 — paused: Add a Room migration test harness
+- Tasker #580 — paused: Add Compose UI tests for screen content
+
+## Done
