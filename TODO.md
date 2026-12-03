@@ -6,7 +6,7 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [ ] Design a real launcher icon (Tasker #588) (Goal ebe4d55eb74e)
+- [x] Design a real launcher icon (Tasker #588) (Goal ebe4d55eb74e)
   Scope: adaptive foreground (density-bucketed WebP or PNG) made from the Indigo hyacinth artwork (owner decision: `indigo-fullstack/public/icon.png`, no other artwork), a background, and a dedicated monochrome silhouette layer, all inside the safe zone; optional Play Store 512 px icon. Reuse it for the splash icon.
   Acceptance: icon looks right with circle, squircle and themed-icon masks on the lane emulator; release build includes it.
   Blocked by: none (#582 done)
