@@ -24,12 +24,12 @@ constructor(
     override fun observeNote(id: UUID) =
         dao.observeNote(id).map { it?.toModel() }.distinctUntilChanged()
 
-    /** Creation leaves updatedAt null. Only a content change advances the stored edit time. */
+    /** Insert the supplied snapshot. Only a content change advances an existing row's edit time. */
     override suspend fun upsert(note: Note) {
         database.withTransaction {
             val existing = dao.find(note.id)
             if (existing == null) {
-                dao.upsert(note.copy(updatedAt = null).toEntity())
+                dao.upsert(note.toEntity())
             } else if (existing.title != note.title || existing.body != note.body) {
                 // Keep creation metadata, even when an editor submits an older snapshot.
                 dao.upsert(

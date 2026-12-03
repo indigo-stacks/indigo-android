@@ -6,7 +6,7 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [ ] Offer Undo after deleting a note (Tasker #585) (Goal ebe4d55eb74e)
+- [x] Offer Undo after deleting a note (Tasker #585) (Goal ebe4d55eb74e)
   Problem: deleting from the notes list (overflow menu or accessibility action) removes the note at once with no way back.
   Scope: after delete, show a Snackbar "Note deleted" with an Undo action from the notes list Scaffold, as a Channel-backed `NotesListEvent` collected in `repeatOnLifecycle`. Undo restores the same note (same id, createdAt, updatedAt) with the existing `NotesRepository.upsert(note)`; no new repository method. Strings in `notes_list_` resources. Decision: list delete only; editor delete stays as is.
   Acceptance: delete then Undo brings the note back in the same sort position; snackbar text is accessible; `./gradlew build` passes.

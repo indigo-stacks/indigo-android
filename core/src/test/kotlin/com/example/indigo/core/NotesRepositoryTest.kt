@@ -96,6 +96,17 @@ class NotesRepositoryTest {
     }
 
     @Test
+    fun upsertRestoresDeletedSnapshotIncludingEditTime() = runTest {
+        val note = Note(title = "Original", createdAt = created)
+        repository.upsert(note)
+        repository.upsert(note.copy(body = "Edited"))
+        val edited = requireNotNull(repository.observeNote(note.id).first())
+        repository.delete(note.id)
+        repository.upsert(edited)
+        assertEquals(edited, repository.observeNote(note.id).first())
+    }
+
+    @Test
     fun listAndSingleNoteObserversEmitAfterWritesAndDeletion() = runTest {
         val note = Note(title = "Observed", createdAt = created)
         repository.observeNotes().test {
