@@ -41,13 +41,16 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class NoteEditorRoute(val noteId: String? = null) : NavKey
 
-fun EntryProviderScope<NavKey>.noteEditorEntry(onBack: () -> Unit) {
-    entry<NoteEditorRoute> { route ->
+fun EntryProviderScope<NavKey>.noteEditorEntry(
+    metadata: Map<String, Any>,
+    onBack: (NoteEditorRoute) -> Unit,
+) {
+    entry<NoteEditorRoute>(metadata = metadata) { route ->
         val viewModel =
             hiltViewModel<NoteEditorViewModel, NoteEditorViewModel.Factory>(
                 creationCallback = { it.create(route.noteId?.let(UUID::fromString)) }
             )
-        NoteEditorScreen(onBack, viewModel)
+        NoteEditorScreen({ onBack(route) }, viewModel)
     }
 }
 

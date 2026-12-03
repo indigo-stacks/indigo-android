@@ -3,7 +3,8 @@
 A modular Android app template with a working local notes app and an optional
 account backed by Indigo Fullstack. Android 12+ (API 31), Jetpack Compose,
 Material 3, Navigation 3, Hilt, Room, Retrofit, and encrypted token storage.
-Notes work without a backend.
+Notes work without a backend. On wide windows, the notes list stays next to the
+editor. On phones, the editor opens on its own screen.
 
 ## Getting Started
 
