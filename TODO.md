@@ -6,7 +6,7 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [ ] Generate a full brand color scheme and make dynamic color opt-in (Tasker #582) (Goal ebe4d55eb74e)
+- [x] Generate a full brand color scheme and make dynamic color opt-in (Tasker #582) (Goal ebe4d55eb74e)
   Problem: minSdk is 31, so the `Build.VERSION_CODES.S` check in `components/IndigoTheme.kt` is always true and dynamic color always replaces the brand palette. LightColors/DarkColors set only primary, onPrimary and secondary; other roles fall back to the Material baseline purple.
   Scope: generate complete light and dark ColorSchemes (all roles, including surface containers) from seed #4F46A5 with Material Theme Builder; keep them in components. Default `dynamicColor` to false and document how a clone turns it on. Remove the redundant SDK check. Keep previews on the static scheme. #583 reuses the background/surface values for the window background, so keep one Color definition per role.
   Acceptance: previews and the app show the indigo scheme on API 31+ in light and dark; contrast is acceptable for text roles; `./gradlew build` passes.

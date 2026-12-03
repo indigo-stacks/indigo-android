@@ -131,6 +131,10 @@ packages/imports. Update app labels and launcher assets in `app`. Keep `CLAUDE.m
 as a symlink to this file. Do not change public repository contracts without
 checking all features and testing fakes.
 
+Keep the brand color schemes in the `components` module (`IndigoColors.kt`).
+The app and previews use static colors by default. Opt in to dynamic color at the app's `IndigoTheme`
+call, not in individual screens or previews.
+
 ## Resource names
 
 Every library resource uses its module prefix: `components_`, `core_`, `auth_`,

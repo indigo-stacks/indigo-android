@@ -52,6 +52,13 @@ Notes work without a backend.
    distribution. CI installs JDK 21 and 25, uses 25 to run the Gradle wrapper,
    and installs the same Android platform and build-tools.
 
+### Theme colors
+
+The app and previews use light and dark Material 3 color schemes generated from
+indigo (`#4F46A5`). To use the device's wallpaper colors instead, change the call
+in `MainActivity.kt` to `IndigoTheme(dynamicColor = true) { IndigoRoot() }`.
+This changes the running app and keeps the previews on the brand colors.
+
 ### Local backend
 
 Run the `indigo-fullstack` development server on `localhost:4321` (follow that
