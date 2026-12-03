@@ -6,11 +6,6 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [x] Add a New note launcher shortcut (Tasker #586) (Goal ebe4d55eb74e)
-  Scope: `app/res/xml/shortcuts.xml` with one shortcut (label in app strings, monochrome icon) on MainActivity. MainActivity reads the intent (onCreate and onNewIntent) and hands a start destination to IndigoRoot; root builds [NotesListRoute, new-note route]. No general deep-link router.
-  Decision (after #584): keep the default launch mode; static shortcuts start with NEW_TASK | CLEAR_TASK, so the destination arrives in onCreate. Apply it only when `savedInstanceState == null`, so rotation and process death restore the saved stack. Reuse root's rule that replaces a top NoteEditorRoute. Keep the action constant in app. `shortcuts.xml` holds literal `com.example.indigo` names; #589 rewrites them.
-  Acceptance: the shortcut opens a new note from a cold and a warm start; back goes to the list; a second launch does not stack duplicate editors; rotation and process death keep the editor without opening another; `./gradlew build` passes.
-  Blocked by: none
 - [ ] Add optional release signing from Gradle properties (Tasker #581) (Goal ebe4d55eb74e)
   Problem: `:app:assembleRelease` makes an unsigned APK, and README only says to configure signing before distribution.
   Scope: create a release signingConfig only when all four of `indigo.signing.storeFile`, `indigo.signing.storePassword`, `indigo.signing.keyAlias`, `indigo.signing.keyPassword` are set (Gradle properties, with env fallbacks `INDIGO_SIGNING_STORE_FILE`, `INDIGO_SIGNING_STORE_PASSWORD`, `INDIGO_SIGNING_KEY_ALIAS`, `INDIGO_SIGNING_KEY_PASSWORD`). Unsigned stays the default. Never commit secrets; test with a throwaway keystore outside the worktree. Document the names and a keytool command in README.
@@ -24,8 +19,8 @@ its **Blocked by:** line is done.
 ## Not ready
 
 - [ ] Add a script that renames the template package (Tasker #589) (Goal ebe4d55eb74e)
-  Blocked by #581, #586.
-  Scope: `scripts/rename` (POSIX sh or small script, no extra installs) that validates the new package, updates IndigoConfig, moves source and test directories, rewrites package/import lines, renames `core/schemas/com.example.indigo.core.data.IndigoDatabase`, updates the app label, refuses if already renamed, and prints what changed. Also rewrite literal package names in resource XML (`shortcuts.xml` targetPackage/targetClass) and ProGuard rules. Document in README Setup step 3 and AGENTS.md Configuration. Test only on a temporary copy.
+  Blocked by #581.
+  Scope: `scripts/rename` (POSIX sh or small script, no extra installs) that validates the new package, updates IndigoConfig, moves source and test directories, rewrites package/import lines, renames `core/schemas/com.example.indigo.core.data.IndigoDatabase`, updates the app label, refuses if already renamed, and prints what changed. Also rewrite literal package names in resource XML (`shortcuts.xml` action, targetPackage, targetClass), the `ACTION_NEW_NOTE` string in `MainActivity.kt`, and ProGuard rules. Document in README Setup step 3 and AGENTS.md Configuration. Test only on a temporary copy.
   Acceptance: on a fresh copy, run the script, then `./gradlew spotlessApply build :app:assembleRelease` pass and `grep -r com.example.indigo` finds nothing outside docs.
 - Tasker #579 — paused: Add a Room migration test harness
 - Tasker #580 — paused: Add Compose UI tests for screen content
@@ -53,4 +48,9 @@ its **Blocked by:** line is done.
   Scope: mark NotesListRoute as the list pane and the editor route as the detail pane via entry metadata in feature/root (features stay unaware of each other). Add a placeholder detail pane ("Select a note", `root_` string) when no note is open. Opening another note replaces the editor entry. On compact width, behavior and back stack stay as now. Root keeps owning the saved back stack. Add the dependency through the version catalog and the root build file only.
   Decision (after #585): the editor loads its note once, so deleting the open note from the list in two panes would leave it editable and Save would re-create it. Add a list callback (for example `onNoteDeleted(id)`) that root connects; when the id is the open editor's note, root removes that editor entry and the detail pane shows the placeholder. Undo still restores the note in the list.
   Acceptance: on a large-screen emulator the list and editor show together; opening another note replaces the detail pane; deleting the open note from the list closes the detail pane; back and predictive back work; rotation and process death keep the open note; phone layout unchanged; `./gradlew build` passes.
+  Blocked by: none
+- [x] Add a New note launcher shortcut (Tasker #586) (Goal ebe4d55eb74e)
+  Scope: `app/res/xml/shortcuts.xml` with one shortcut (label in app strings, monochrome icon) on MainActivity. MainActivity reads the intent (onCreate and onNewIntent) and hands a start destination to IndigoRoot; root builds [NotesListRoute, new-note route]. No general deep-link router.
+  Decision (after #584): keep the default launch mode; static shortcuts start with NEW_TASK | CLEAR_TASK, so the destination arrives in onCreate. Apply it only when `savedInstanceState == null`, so rotation and process death restore the saved stack. Reuse root's rule that replaces a top NoteEditorRoute. Keep the action constant in app. `shortcuts.xml` holds literal `com.example.indigo` names; #589 rewrites them.
+  Acceptance: the shortcut opens a new note from a cold and a warm start; back goes to the list; a second launch does not stack duplicate editors; rotation and process death keep the editor without opening another; `./gradlew build` passes.
   Blocked by: none
