@@ -73,7 +73,8 @@ in root. Module-only dependencies stay in the module build file.
   inside `repeatOnLifecycle` and use the latest navigation callback.
 - ViewModels with arguments use assisted Hilt factories. Routes are
   `@Serializable` `NavKey` types. Root owns the saved back stack and entry
-  decorators for saved state and ViewModel lifetime. Do not pass repositories
+  decorators for saved state and ViewModel lifetime. Root assigns list and detail
+  pane metadata; the notes features do not choose a window layout. Do not pass repositories
   through navigation callbacks.
 - Use shared `IndigoTextField`, `PasswordField`, and `PrimaryButton`. Keep IME
   actions and autofill semantics. Put user-facing text in string resources and

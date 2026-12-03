@@ -37,6 +37,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,7 +67,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable data object NotesListRoute : NavKey
@@ -74,8 +76,12 @@ fun EntryProviderScope<NavKey>.notesListEntry(
     onAccountClick: () -> Unit,
     onNewNote: () -> Unit,
     onOpenNote: (UUID) -> Unit,
+    onNoteDeleted: (UUID) -> Unit,
+    metadata: Map<String, Any>,
 ) {
-    entry<NotesListRoute> { NotesListScreen(onAccountClick, onNewNote, onOpenNote) }
+    entry<NotesListRoute>(metadata = metadata) {
+        NotesListScreen(onAccountClick, onNewNote, onOpenNote, onNoteDeleted)
+    }
 }
 
 @Composable
@@ -83,22 +89,31 @@ fun NotesListScreen(
     onAccountClick: () -> Unit = {},
     onNewNote: () -> Unit = {},
     onOpenNote: (UUID) -> Unit = {},
+    onNoteDeleted: (UUID) -> Unit = {},
     viewModel: NotesListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val host = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val owner = LocalLifecycleOwner.current
+    val currentOnNoteDeleted by rememberUpdatedState(onNoteDeleted)
     val deleted = stringResource(R.string.notes_list_note_deleted)
     val undo = stringResource(R.string.notes_list_undo)
     LaunchedEffect(viewModel, owner, deleted, undo) {
         owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            viewModel.events.collectLatest { event ->
+            viewModel.events.collect { event ->
                 when (event) {
                     is NotesListEvent.Deleted -> {
-                        val result =
-                            host.showSnackbar(deleted, undo, duration = SnackbarDuration.Long)
-                        if (result == SnackbarResult.ActionPerformed) {
-                            viewModel.send(NotesListAction.UndoDelete(event.note))
+                        currentOnNoteDeleted(event.note.id)
+                        // Closing the detail pane can restart the list's lifecycle collector.
+                        // Keep Undo with the visible list, not with that collector.
+                        host.currentSnackbarData?.dismiss()
+                        scope.launch {
+                            val result =
+                                host.showSnackbar(deleted, undo, duration = SnackbarDuration.Long)
+                            if (result == SnackbarResult.ActionPerformed) {
+                                viewModel.send(NotesListAction.UndoDelete(event.note))
+                            }
                         }
                     }
                 }

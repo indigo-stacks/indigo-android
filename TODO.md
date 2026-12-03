@@ -6,7 +6,7 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [ ] Show notes list and editor side by side on large screens (Tasker #584) (Goal ebe4d55eb74e)
+- [x] Show notes list and editor side by side on large screens (Tasker #584) (Goal ebe4d55eb74e)
   Goal: a list-detail layout on tablets, foldables and desktop windows with the Navigation 3 adaptive scene strategy (material3-adaptive-navigation3 `ListDetailSceneStrategy`).
   Scope: mark NotesListRoute as the list pane and the editor route as the detail pane via entry metadata in feature/root (features stay unaware of each other). Add a placeholder detail pane ("Select a note", `root_` string) when no note is open. Opening another note replaces the editor entry. On compact width, behavior and back stack stay as now. Root keeps owning the saved back stack. Add the dependency through the version catalog and the root build file only.
   Decision (after #585): the editor loads its note once, so deleting the open note from the list in two panes would leave it editable and Save would re-create it. Add a list callback (for example `onNoteDeleted(id)`) that root connects; when the id is the open editor's note, root removes that editor entry and the detail pane shows the placeholder. Undo still restores the note in the list.
