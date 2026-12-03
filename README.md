@@ -35,7 +35,9 @@ editor. On phones, the editor opens on its own screen.
 
 3. Configure `build-logic/convention/src/main/kotlin/IndigoConfig.kt` (package,
    SDK levels, JVM target). If you change the base package, also rename Kotlin
-   source packages and imports, including resource `R` imports. Set your release
+   source packages and imports, including resource `R` imports. Update the package,
+   activity class, and action in `app/src/main/res/xml/shortcuts.xml` and the matching
+   action in `MainActivity.kt` so the **New note** launcher shortcut still works. Set your release
    API URL in `core/build.gradle.kts`; `https://api.example.com` is a placeholder.
 
 4. Build or run from Android Studio, or use the wrapper:
@@ -57,7 +59,7 @@ editor. On phones, the editor opens on its own screen.
 
 The app and previews use light and dark Material 3 color schemes generated from
 indigo (`#4F46A5`). To use the device's wallpaper colors instead, change the call
-in `MainActivity.kt` to `IndigoTheme(dynamicColor = true) { IndigoRoot(rootViewModel) }`.
+in `MainActivity.kt` to `IndigoTheme(dynamicColor = true)` and keep its existing content.
 This changes the running app and keeps the previews on the brand colors.
 
 ### Launcher icon

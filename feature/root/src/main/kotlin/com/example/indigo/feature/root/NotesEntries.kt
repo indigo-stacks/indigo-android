@@ -15,16 +15,15 @@ import com.example.indigo.feature.noteeditor.NoteEditorRoute
 import com.example.indigo.feature.noteeditor.noteEditorEntry
 import com.example.indigo.feature.noteslist.notesListEntry
 
+internal fun NavBackStack<NavKey>.openEditor(route: NoteEditorRoute) {
+    if (lastOrNull() is NoteEditorRoute) this[lastIndex] = route else add(route)
+}
+
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.notesEntries(
     backStack: NavBackStack<NavKey>,
     onAccountClick: () -> Unit,
 ) {
-    fun openEditor(route: NoteEditorRoute) {
-        if (backStack.lastOrNull() is NoteEditorRoute) backStack[backStack.lastIndex] = route
-        else backStack.add(route)
-    }
-
     notesListEntry(
         metadata =
             ListDetailSceneStrategy.listPane {
@@ -33,8 +32,8 @@ fun EntryProviderScope<NavKey>.notesEntries(
                 }
             },
         onAccountClick = onAccountClick,
-        onNewNote = { openEditor(NoteEditorRoute()) },
-        onOpenNote = { openEditor(NoteEditorRoute(it.toString())) },
+        onNewNote = { backStack.openEditor(NoteEditorRoute()) },
+        onOpenNote = { backStack.openEditor(NoteEditorRoute(it.toString())) },
         onNoteDeleted = { backStack.remove(NoteEditorRoute(it.toString())) },
     )
     noteEditorEntry(metadata = ListDetailSceneStrategy.detailPane()) { route ->

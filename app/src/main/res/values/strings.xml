@@ -1,1 +1,4 @@
-<resources><string name="app_name">Indigo</string></resources>
+<resources>
+    <string name="app_name">Indigo</string>
+    <string name="new_note">New note</string>
+</resources>
