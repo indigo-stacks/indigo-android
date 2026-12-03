@@ -59,6 +59,13 @@ indigo (`#4F46A5`). To use the device's wallpaper colors instead, change the cal
 in `MainActivity.kt` to `IndigoTheme(dynamicColor = true) { IndigoRoot() }`.
 This changes the running app and keeps the previews on the brand colors.
 
+### Launcher icon
+
+To replace the hyacinth, update `ic_launcher_foreground.webp` in the app's
+`drawable-*dpi` folders, `ic_launcher_monochrome.png` for themed icons, and
+`launcher_background` in `values/themes.xml`. Keep the artwork within the center
+66 dp circle of each 108 dp layer. The system splash uses the same adaptive icon.
+
 ### Local backend
 
 Run the `indigo-fullstack` development server on `localhost:4321` (follow that

@@ -127,7 +127,7 @@ open its notification after an API request; release uses its no-op library.
 
 Change the application ID and namespace root in
 `build-logic/convention/src/main/kotlin/IndigoConfig.kt`; also rename Kotlin source
-packages/imports. Update app labels and launcher assets in `app`. Keep `CLAUDE.md`
+packages/imports. Update app labels and launcher assets in `app`. Keep the color foreground and themed-icon silhouette aligned; the launcher and splash share `@mipmap/ic_launcher`. Keep `CLAUDE.md`
 as a symlink to this file. Do not change public repository contracts without
 checking all features and testing fakes.
 
