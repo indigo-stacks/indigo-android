@@ -45,6 +45,7 @@ constructor(
                 mutableState.value = stateFor(current)
                 ready.complete(Unit)
             } catch (error: Exception) {
+                mutableState.value = AuthState.Unavailable
                 ready.completeExceptionally(error)
             }
         }

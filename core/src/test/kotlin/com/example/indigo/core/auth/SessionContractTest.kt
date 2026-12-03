@@ -18,6 +18,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -277,6 +278,27 @@ class SessionContractTest {
         assertEquals(held, restored.snapshot().tokens)
         assertEquals(AuthState.SignedIn("one"), restored.state.value)
         assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun failedStartupReadLeavesLoadingWithoutSigningOut() = runBlocking {
+        val held = tokens()
+        store.save(held)
+        val unreadable =
+            object : TokenStore by store {
+                override val tokens = flow<AuthTokens?> { throw IOException("Read failed") }
+            }
+        val restored =
+            Credentials(
+                unreadable,
+                object : UserScopedCache {
+                    override suspend fun clear() = fail("Startup must preserve cached notes")
+                },
+                json,
+            )
+        assertTrue(runCatching { restored.snapshot() }.exceptionOrNull() is IOException)
+        assertEquals(AuthState.Unavailable, restored.state.value)
+        assertEquals(held, store.tokens.value)
     }
 
     @Test
