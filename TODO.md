@@ -6,10 +6,10 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [x] Design a real launcher icon (Tasker #588) (Goal ebe4d55eb74e)
-  Scope: adaptive foreground (density-bucketed WebP or PNG) made from the Indigo hyacinth artwork (owner decision: `indigo-fullstack/public/icon.png`, no other artwork), a background, and a dedicated monochrome silhouette layer, all inside the safe zone; optional Play Store 512 px icon. Reuse it for the splash icon.
-  Acceptance: icon looks right with circle, squircle and themed-icon masks on the lane emulator; release build includes it.
-  Blocked by: none (#582 done)
+- [ ] Remove the white launch flash in dark mode and add a splash screen (Tasker #583) (Goal ebe4d55eb74e)
+  Scope: parent `android:Theme.DeviceDefault.DayNight` (no Material Components dependency) with a window background color that has a `values-night` variant equal to the #582 background roles; use the same color for `windowSplashScreenBackground`. Add core-splashscreen with `Theme.Indigo.Starting` (postSplashScreenTheme = Theme.Indigo), call `installSplashScreen()` in MainActivity, get the activity-scoped RootViewModel with `by viewModels()`, and keep the splash while its state is `AuthState.Loading`. Move the existing `windowSplashScreenAnimatedIcon` (`@mipmap/ic_launcher`, shared with the launcher per AGENTS.md) into the starting theme; no new artwork. Remove `windowLightStatusBar=false`.
+  Acceptance: cold start in dark mode shows no white frame (lane emulator); light mode unchanged; splash shows the hyacinth and ends when the session leaves Loading; `:app:assembleRelease` passes.
+  Blocked by: none (#582, #588 done)
 - [ ] Offer Undo after deleting a note (Tasker #585) (Goal ebe4d55eb74e)
   Problem: deleting from the notes list (overflow menu or accessibility action) removes the note at once with no way back.
   Scope: after delete, show a Snackbar "Note deleted" with an Undo action from the notes list Scaffold, as a Channel-backed `NotesListEvent` collected in `repeatOnLifecycle`. Undo restores the same note (same id, createdAt, updatedAt) with the existing `NotesRepository.upsert(note)`; no new repository method. Strings in `notes_list_` resources. Decision: list delete only; editor delete stays as is.
@@ -28,16 +28,12 @@ its **Blocked by:** line is done.
 
 ## Not ready
 
-- [ ] Remove the white launch flash in dark mode and add a splash screen (Tasker #583) (Goal ebe4d55eb74e)
-  Blocked by #588.
-  Scope: parent `android:Theme.DeviceDefault.DayNight` (no Material Components dependency) with a window background color that has a `values-night` variant equal to the #582 background roles. Add core-splashscreen with `Theme.Indigo.Starting`, call `installSplashScreen()` in MainActivity, get the activity-scoped RootViewModel with `by viewModels()`, and keep the splash while its state is `AuthState.Loading`. Splash icon uses the launcher foreground. Remove `windowLightStatusBar=false`.
-  Acceptance: cold start in dark mode shows no white frame (lane emulator); light mode unchanged; splash ends when the session leaves Loading; `:app:assembleRelease` passes.
 - [ ] Add a New note launcher shortcut (Tasker #586) (Goal ebe4d55eb74e)
   Blocked by #584.
   Scope: `app/res/xml/shortcuts.xml` with one shortcut (label in app strings, monochrome icon) on MainActivity. MainActivity reads the intent (onCreate and onNewIntent) and hands a start destination to IndigoRoot; root builds [NotesListRoute, new-note route]. No general deep-link router.
   Acceptance: the shortcut opens a new note from a cold and a warm start; back goes to the list; a second launch does not stack duplicate editors; `./gradlew build` passes.
 - [ ] Add a script that renames the template package (Tasker #589) (Goal ebe4d55eb74e)
-  Blocked by #581, #583, #584, #585, #586, #588.
+  Blocked by #581, #583, #584, #585, #586.
   Scope: `scripts/rename` (POSIX sh or small script, no extra installs) that validates the new package, updates IndigoConfig, moves source and test directories, rewrites package/import lines, renames `core/schemas/com.example.indigo.core.data.IndigoDatabase`, updates the app label, refuses if already renamed, and prints what changed. Document in README Setup step 3 and AGENTS.md Configuration. Test only on a temporary copy.
   Acceptance: on a fresh copy, run the script, then `./gradlew spotlessApply build :app:assembleRelease` pass and `grep -r com.example.indigo` finds nothing outside docs.
 - [ ] Add screenshots to the README (Tasker #587) (Goal ebe4d55eb74e)
@@ -54,3 +50,6 @@ its **Blocked by:** line is done.
   Scope: generate complete light and dark ColorSchemes (all roles, including surface containers) from seed #4F46A5 with Material Theme Builder; keep them in components. Default `dynamicColor` to false and document how a clone turns it on. Remove the redundant SDK check. Keep previews on the static scheme. #583 reuses the background/surface values for the window background, so keep one Color definition per role.
   Acceptance: previews and the app show the indigo scheme on API 31+ in light and dark; contrast is acceptable for text roles; `./gradlew build` passes.
   Blocked by: none
+- [x] Design a real launcher icon (Tasker #588) (Goal ebe4d55eb74e)
+  Scope: adaptive foreground (density-bucketed WebP or PNG) made from the Indigo hyacinth artwork (owner decision: `indigo-fullstack/public/icon.png`, no other artwork), a background, and a dedicated monochrome silhouette layer, all inside the safe zone; optional Play Store 512 px icon. Reuse it for the splash icon.
+  Acceptance: icon looks right with circle, squircle and themed-icon masks on the lane emulator; release build includes it.
