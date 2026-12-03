@@ -6,7 +6,7 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [ ] Remove the white launch flash in dark mode and add a splash screen (Tasker #583) (Goal ebe4d55eb74e)
+- [x] Remove the white launch flash in dark mode and add a splash screen (Tasker #583) (Goal ebe4d55eb74e)
   Scope: parent `android:Theme.DeviceDefault.DayNight` (no Material Components dependency) with a window background color that has a `values-night` variant equal to the #582 background roles; use the same color for `windowSplashScreenBackground`. Add core-splashscreen with `Theme.Indigo.Starting` (postSplashScreenTheme = Theme.Indigo), call `installSplashScreen()` in MainActivity, get the activity-scoped RootViewModel with `by viewModels()`, and keep the splash while its state is `AuthState.Loading`. Move the existing `windowSplashScreenAnimatedIcon` (`@mipmap/ic_launcher`, shared with the launcher per AGENTS.md) into the starting theme; no new artwork. Remove `windowLightStatusBar=false`.
   Acceptance: cold start in dark mode shows no white frame (lane emulator); light mode unchanged; splash shows the hyacinth and ends when the session leaves Loading; `:app:assembleRelease` passes.
   Blocked by: none (#582, #588 done)

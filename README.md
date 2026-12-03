@@ -56,7 +56,7 @@ Notes work without a backend.
 
 The app and previews use light and dark Material 3 color schemes generated from
 indigo (`#4F46A5`). To use the device's wallpaper colors instead, change the call
-in `MainActivity.kt` to `IndigoTheme(dynamicColor = true) { IndigoRoot() }`.
+in `MainActivity.kt` to `IndigoTheme(dynamicColor = true) { IndigoRoot(rootViewModel) }`.
 This changes the running app and keeps the previews on the brand colors.
 
 ### Launcher icon
@@ -64,7 +64,9 @@ This changes the running app and keeps the previews on the brand colors.
 To replace the hyacinth, update `ic_launcher_foreground.webp` in the app's
 `drawable-*dpi` folders, `ic_launcher_monochrome.png` for themed icons, and
 `launcher_background` in `values/themes.xml`. Keep the artwork within the center
-66 dp circle of each 108 dp layer. The system splash uses the same adaptive icon.
+66 dp circle of each 108 dp layer. The system splash uses the same adaptive icon while the app reads the local session.
+If you change the brand background, match `window_background` in `app/src/main/res/values/colors.xml`
+and `values-night/colors.xml` to the light and dark colors.
 
 ### Local backend
 

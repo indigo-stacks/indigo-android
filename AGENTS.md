@@ -132,7 +132,8 @@ as a symlink to this file. Do not change public repository contracts without
 checking all features and testing fakes.
 
 Keep the brand color schemes in the `components` module (`IndigoColors.kt`).
-The app and previews use static colors by default. Opt in to dynamic color at the app's `IndigoTheme`
+Keep the app's light and night `window_background` colors in sync with the brand backgrounds
+so the splash and first Compose frame match. The app and previews use static colors by default. Opt in to dynamic color at the app's `IndigoTheme`
 call, not in individual screens or previews.
 
 ## Resource names
