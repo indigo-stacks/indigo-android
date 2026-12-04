@@ -6,14 +6,11 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [x] Add a script that renames the template package (Tasker #589) (Goal ebe4d55eb74e)
-  Scope: `scripts/rename` (POSIX sh or small script, no extra installs) that validates the new package, updates IndigoConfig, moves source and test directories, rewrites package/import lines, renames `core/schemas/com.example.indigo.core.data.IndigoDatabase`, updates the app label, refuses if already renamed, and prints what changed. Also rewrite literal package names in resource XML (`shortcuts.xml` action, targetPackage, targetClass), the `ACTION_NEW_NOTE` string in `MainActivity.kt`, and ProGuard rules. Document in README Setup step 3 and AGENTS.md Configuration. Test only on a temporary copy.
-  Acceptance: on a fresh copy, run the script, then `./gradlew spotlessApply build :app:assembleRelease` pass and `grep -r com.example.indigo` finds nothing outside docs.
-  Blocked by: none
 - [ ] Add screenshots to the README (Tasker #587) (Goal ebe4d55eb74e)
   Scope: capture the notes list, note editor, auth screen and large-screen list-detail view in light and dark from the lane emulator with sample notes; store under `docs/images` (compressed PNG or WebP); add a short gallery near the top of README.md.
   Acceptance: images render on GitHub in both themes (`<picture>` with prefers-color-scheme or side-by-side pairs); total image size stays small.
-  Blocked by: none
+  Decisions: capture only on the lane device `loop-indigo-android` (large screen via `wm size 2560x1600` + `wm density 320`, then reset). Make sample notes through the app UI or adb input; commit no seed code. Signed out, the account button opens the auth screen; do not start a backend. Use `<picture>` with prefers-color-scheme; WebP about 360 px wide for phone shots and about 900 px for the large-screen shot; keep docs/images under about 1 MB. No notifications or debug overlays in shots. Alt text on each image. Validate with `mise exec -- ./gradlew spotlessApply build` and a GitHub render check of README.
+  Blocked by: none (#582, #583, #584 done)
 
 ## Not ready
 
@@ -53,4 +50,8 @@ its **Blocked by:** line is done.
   Problem: `:app:assembleRelease` makes an unsigned APK, and README only says to configure signing before distribution.
   Scope: create a release signingConfig only when all four of `indigo.signing.storeFile`, `indigo.signing.storePassword`, `indigo.signing.keyAlias`, `indigo.signing.keyPassword` are set (Gradle properties, with env fallbacks `INDIGO_SIGNING_STORE_FILE`, `INDIGO_SIGNING_STORE_PASSWORD`, `INDIGO_SIGNING_KEY_ALIAS`, `INDIGO_SIGNING_KEY_PASSWORD`). Unsigned stays the default. Never commit secrets; test with a throwaway keystore outside the worktree. Document the names and a keytool command in README.
   Acceptance: release builds unsigned without properties and signed with them (`apksigner verify`); `./gradlew build` passes.
+  Blocked by: none
+- [x] Add a script that renames the template package (Tasker #589) (Goal ebe4d55eb74e)
+  Scope: `scripts/rename` (POSIX sh or small script, no extra installs) that validates the new package, updates IndigoConfig, moves source and test directories, rewrites package/import lines, renames `core/schemas/com.example.indigo.core.data.IndigoDatabase`, updates the app label, refuses if already renamed, and prints what changed. Also rewrite literal package names in resource XML (`shortcuts.xml` action, targetPackage, targetClass), the `ACTION_NEW_NOTE` string in `MainActivity.kt`, and ProGuard rules. Document in README Setup step 3 and AGENTS.md Configuration. Test only on a temporary copy.
+  Acceptance: on a fresh copy, run the script, then `./gradlew spotlessApply build :app:assembleRelease` pass and `grep -r com.example.indigo` finds nothing outside docs.
   Blocked by: none
