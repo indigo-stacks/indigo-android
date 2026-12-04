@@ -6,7 +6,7 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [ ] Add a script that renames the template package (Tasker #589) (Goal ebe4d55eb74e)
+- [x] Add a script that renames the template package (Tasker #589) (Goal ebe4d55eb74e)
   Scope: `scripts/rename` (POSIX sh or small script, no extra installs) that validates the new package, updates IndigoConfig, moves source and test directories, rewrites package/import lines, renames `core/schemas/com.example.indigo.core.data.IndigoDatabase`, updates the app label, refuses if already renamed, and prints what changed. Also rewrite literal package names in resource XML (`shortcuts.xml` action, targetPackage, targetClass), the `ACTION_NEW_NOTE` string in `MainActivity.kt`, and ProGuard rules. Document in README Setup step 3 and AGENTS.md Configuration. Test only on a temporary copy.
   Acceptance: on a fresh copy, run the script, then `./gradlew spotlessApply build :app:assembleRelease` pass and `grep -r com.example.indigo` finds nothing outside docs.
   Blocked by: none

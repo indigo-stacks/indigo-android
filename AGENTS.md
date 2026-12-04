@@ -131,11 +131,11 @@ open its notification after an API request; release uses its no-op library.
 
 ## Configuration
 
-Change the application ID and namespace root in
-`build-logic/convention/src/main/kotlin/IndigoConfig.kt`; also rename Kotlin source
-packages/imports. Update the shortcut's `targetPackage`, `targetClass`, and action
-in `app/src/main/res/xml/shortcuts.xml` and its matching action in `MainActivity.kt`.
-Update app labels and launcher assets in `app`. Keep the color foreground and themed-icon silhouette aligned; the launcher and splash share `@mipmap/ic_launcher`. Keep `CLAUDE.md`
+On a fresh clone, use `scripts/rename NEW_PACKAGE [APP_NAME]` once to set the
+application ID, namespace root, and app label. Keep the script in sync with
+`IndigoConfig.kt`, source and test packages, Room schema paths, ProGuard rules,
+shortcut XML and its matching action in `MainActivity.kt`. Test package changes
+on a temporary copy, not on the template itself. Update launcher assets in `app`. Keep the color foreground and themed-icon silhouette aligned; the launcher and splash share `@mipmap/ic_launcher`. Keep `CLAUDE.md`
 as a symlink to this file. Do not change public repository contracts without
 checking all features and testing fakes.
 

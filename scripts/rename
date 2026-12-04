@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Set the package and launcher label once, on a fresh copy of the template."""
+
+import argparse
+import os
+import re
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("package", help="new lowercase, dot-separated application ID")
+parser.add_argument("label", nargs="?", help="app name (default: last package segment, capitalized)")
+args = parser.parse_args()
+os.chdir(Path(__file__).resolve().parents[1])
+
+old_path = Path("com/example/indigo")
+old = ".".join(old_path.parts)
+parts = args.package.split(".")
+reserved = set("""
+    abstract as assert boolean break byte case catch char class const continue default do double
+    else enum extends false final finally float for fun goto if implements import in instanceof
+    int interface is long native new null object package private protected public return short
+    static strictfp super switch synchronized this throw throws transient true try typealias typeof
+    val var void volatile when while
+""".split())
+if (len(parts) < 2 or parts[0] in {"java", "kotlin"} or
+        any(not re.fullmatch("[a-z][a-z0-9_]*", p) or p in reserved for p in parts)):
+    parser.error("use at least two lowercase package segments, without keywords")
+new_path = Path(*parts)
+if new_path == old_path or old_path in new_path.parents or new_path in old_path.parents:
+    parser.error("choose a package separate from the template package")
+label = args.label if args.label is not None else parts[-1].capitalize()
+if not label.strip() or not label.isprintable():
+    parser.error("the app name must be nonempty, printable text")
+
+config = Path("build-logic/convention/src/main/kotlin/IndigoConfig.kt")
+if f'basePackage = "{old}"' not in config.read_text():
+    parser.error("the template has already been renamed or IndigoConfig has changed")
+
+# Visit module inputs only, not build outputs or machine-local files.
+files = [config]
+moves = []
+for src in sorted([*Path(".").glob("*/src"), *Path("feature").glob("*/src")]):
+    files.extend(src.parent.glob("*.pro"))
+    for suffix in ("kt", "java", "xml"):
+        files.extend(src.rglob(f"*.{suffix}"))
+    for root in src.glob("*/*"):
+        if root.name in {"java", "kotlin"} and (root / old_path).is_dir():
+            moves.append((root / old_path, root / new_path))
+schema = Path("core/schemas") / (old + ".core.data.IndigoDatabase")
+moves.append((schema, schema.with_name(args.package + ".core.data.IndigoDatabase")))
+for source, dest in moves:
+    if not source.is_dir() or dest.exists():
+        parser.error(f"cannot move {source} to {dest}: missing source or existing destination")
+
+strings = Path("app/src/main/res/values/strings.xml")
+label_element = '<string name="app_name">Indigo</string>'
+if label_element not in strings.read_text():
+    parser.error(f"expected the template app name in {strings}")
+# Quote the Android string to preserve whitespace, apostrophes, and literal resource prefixes.
+quoted = escape(label.replace("\\", "\\\\").replace('"', '\\"'))
+for path in files:
+    before = path.read_text(encoding="utf-8")
+    after = before.replace(old, args.package)
+    if path == strings:
+        after = after.replace(label_element, f'<string name="app_name" formatted="false">"{quoted}"</string>')
+    if after != before:
+        path.write_text(after, encoding="utf-8")
+        print(f"Updated {path}")
+for source, dest in moves:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    source.rename(dest)
+    print(f"Moved {source} -> {dest}")
+    parent = source.parent
+    while not any(parent.iterdir()):
+        parent.rmdir()
+        parent = parent.parent
+print(f"Application ID: {args.package}\nApp name: {label}")

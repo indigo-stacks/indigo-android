@@ -33,11 +33,18 @@ editor. On phones, the editor opens on its own screen.
    to the path above. A local `local.properties` with `sdk.dir` is also supported;
    do not commit it.
 
-3. Configure `build-logic/convention/src/main/kotlin/IndigoConfig.kt` (package,
-   SDK levels, JVM target). If you change the base package, also rename Kotlin
-   source packages and imports, including resource `R` imports. Update the package,
-   activity class, and action in `app/src/main/res/xml/shortcuts.xml` and the matching
-   action in `MainActivity.kt` so the **New note** launcher shortcut still works. Set your release
+3. On a fresh copy, run the rename script once (Python 3, no third-party packages):
+
+   ```sh
+   scripts/rename org.acme.fieldnotes "Field Notes"
+   ```
+
+   Use a lowercase package name with at least two segments. If you omit the app
+   name, the script capitalizes the last segment (`Fieldnotes` in this example).
+   Review the printed changes to the configuration, source and test packages,
+   Room schema path, launcher shortcut, and app label. Run
+   `mise exec -- ./gradlew spotlessApply` to format the new imports. SDK levels and the JVM target remain
+   in `build-logic/convention/src/main/kotlin/IndigoConfig.kt`. Set your release
    API URL in `core/build.gradle.kts`; `https://api.example.com` is a placeholder.
 
 4. Build or run from Android Studio, or use the wrapper:
