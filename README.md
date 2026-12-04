@@ -6,6 +6,19 @@ Material 3, Navigation 3, Hilt, Room, Retrofit, and encrypted token storage.
 Notes work without a backend. On wide windows, the notes list stays next to the
 editor. On phones, the editor opens on its own screen.
 
+## Screenshots
+
+| Notes list | Note editor | Sign in |
+| --- | --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/notes-dark.webp"><img src="docs/images/notes-light.webp" alt="Three local notes with previews and a New note button"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.webp"><img src="docs/images/editor-light.webp" alt="Editing the title and content of Coastal walk on a phone"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/sign-in-dark.webp"><img src="docs/images/sign-in-light.webp" alt="Sign-in form with email and password fields and a Sign Up option"></picture> |
+
+**On a wide screen**, the list stays visible while you edit a note.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/list-detail-dark.webp">
+  <img src="docs/images/list-detail-light.webp" alt="Notes list on the left with Coastal walk open in the editor on the right">
+</picture>
+
 ## Getting Started
 
 ### Setup
