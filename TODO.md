@@ -6,7 +6,7 @@ its **Blocked by:** line is done.
 
 ## Ready
 
-- [ ] Add optional release signing from Gradle properties (Tasker #581) (Goal ebe4d55eb74e)
+- [x] Add optional release signing from Gradle properties (Tasker #581) (Goal ebe4d55eb74e)
   Problem: `:app:assembleRelease` makes an unsigned APK, and README only says to configure signing before distribution.
   Scope: create a release signingConfig only when all four of `indigo.signing.storeFile`, `indigo.signing.storePassword`, `indigo.signing.keyAlias`, `indigo.signing.keyPassword` are set (Gradle properties, with env fallbacks `INDIGO_SIGNING_STORE_FILE`, `INDIGO_SIGNING_STORE_PASSWORD`, `INDIGO_SIGNING_KEY_ALIAS`, `INDIGO_SIGNING_KEY_PASSWORD`). Unsigned stays the default. Never commit secrets; test with a throwaway keystore outside the worktree. Document the names and a keytool command in README.
   Acceptance: release builds unsigned without properties and signed with them (`apksigner verify`); `./gradlew build` passes.
