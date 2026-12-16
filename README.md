@@ -179,3 +179,12 @@ components, lifecycle, Navigation 3, serialization, Hilt, and test support.
 
 See [AGENTS.md](AGENTS.md) for implementation contracts and
 [API clients](docs/api-clients.md) for endpoint and repository examples.
+
+## License
+
+Copyright (c) 2026 Four Rays AB.
+
+This project is dual-licensed:
+
+- **Open Source (`AGPL-3.0-only`):** Licensed under the [GNU Affero General Public License v3.0](LICENSE). Any software built with or derived from this repository must also be released under the AGPL-3.0 license.
+- **Commercial License:** To build and distribute proprietary/closed-source software (free or paid) without releasing its source code under AGPL-3.0, contact [contact@4rays.net](mailto:contact@4rays.net) for a commercial license.
