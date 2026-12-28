@@ -112,8 +112,9 @@ To replace the hyacinth, update `ic_launcher_foreground.webp` in the app's
 `drawable-*dpi` folders, `ic_launcher_monochrome.png` for themed icons, and
 `launcher_background` in `values/themes.xml`. Keep the artwork within the center
 66 dp circle of each 108 dp layer. The system splash uses the same adaptive icon while the app reads the local session.
-If you change the brand background, match `window_background` in `app/src/main/res/values/colors.xml`
-and `values-night/colors.xml` to the light and dark colors.
+If you change the brand colors, match `window_background` in `app/src/main/res/values/colors.xml`
+to the light `surfaceContainer` and in `values-night/colors.xml` to the dark `surface`. These are
+the screen colors of `IndigoDepth`.
 
 ### Local backend
 
@@ -141,7 +142,7 @@ library. Do not share captured credentials or response bodies.
 | --- | --- |
 | `app` | Hilt application, activity, launcher resources, theme host |
 | `core` | Models, Room notes, encrypted DataStore tokens, session, Retrofit APIs, Hilt bindings |
-| `components` | Theme and reusable Compose controls; no core dependency |
+| `components` | Theme, depth, motion, and reusable Compose controls; no core dependency |
 | `feature/root` | Session shell and Navigation 3 wiring |
 | `feature/auth` | Sign in, sign up, password reset, verification resend |
 | `feature/account` | Profile and confirmed sign-out |

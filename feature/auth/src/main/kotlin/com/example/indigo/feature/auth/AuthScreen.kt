@@ -3,7 +3,6 @@ package com.example.indigo.feature.auth
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -14,16 +13,17 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
@@ -36,11 +36,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
-import com.example.indigo.components.ErrorText
+import com.example.indigo.components.Appear
+import com.example.indigo.components.IndigoDepth
 import com.example.indigo.components.IndigoTextField
 import com.example.indigo.components.IndigoTheme
 import com.example.indigo.components.PasswordField
 import com.example.indigo.components.PrimaryButton
+import com.example.indigo.components.Reveal
+import com.example.indigo.components.RevealError
+import com.example.indigo.components.SlidingSegments
 import kotlinx.serialization.Serializable
 
 @Serializable data object AuthRoute : NavKey
@@ -63,9 +67,14 @@ fun AuthContent(state: AuthFormState, onAction: (AuthFormAction) -> Unit, onBack
         focus.clearFocus()
         onAction(AuthFormAction.Submit)
     }
+    val bar = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
+        Modifier.nestedScroll(bar.nestedScrollConnection),
+        containerColor = IndigoDepth.screen,
         topBar = {
             TopAppBar(
+                colors = IndigoDepth.appBarColors(),
+                scrollBehavior = bar,
                 title = {
                     Text(
                         stringResource(
@@ -87,49 +96,57 @@ fun AuthContent(state: AuthFormState, onAction: (AuthFormAction) -> Unit, onBack
                     }
                 },
             )
-        }
+        },
     ) { padding ->
         Column(
             Modifier.fillMaxSize()
                 .padding(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(24.dp)
         ) {
-            if (!reset)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(AuthMode.SignIn, AuthMode.SignUp).forEach { mode ->
-                        FilterChip(
-                            selected = state.mode == mode,
-                            onClick = { onAction(AuthFormAction.ModeChanged(mode)) },
-                            enabled = !state.isLoading,
-                            label = {
-                                Text(
-                                    stringResource(
-                                        if (mode == AuthMode.SignIn) R.string.auth_sign_in
-                                        else R.string.auth_sign_up
-                                    )
-                                )
-                            },
-                        )
+            // Padding inside each part opens and closes with it, so the form never jumps.
+            Reveal(!reset) {
+                val modes = listOf(AuthMode.SignIn, AuthMode.SignUp)
+                SlidingSegments(
+                    listOf(
+                        stringResource(R.string.auth_sign_in),
+                        stringResource(R.string.auth_sign_up),
+                    ),
+                    selected = modes.indexOf(state.mode).coerceAtLeast(0),
+                    onSelect = { onAction(AuthFormAction.ModeChanged(modes[it])) },
+                    Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    enabled = !state.isLoading,
+                )
+            }
+            Reveal(state.signUpSuccess) {
+                Text(
+                    stringResource(R.string.auth_sign_up_success),
+                    Modifier.padding(bottom = 16.dp),
+                )
+            }
+            if (reset && state.resetEmailSent) {
+                Appear {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text(stringResource(R.string.auth_reset_sent))
+                        Button(
+                            onClick = { onAction(AuthFormAction.ModeChanged(AuthMode.SignIn)) }
+                        ) {
+                            Text(stringResource(R.string.auth_done))
+                        }
                     }
                 }
-            if (state.signUpSuccess) Text(stringResource(R.string.auth_sign_up_success))
-            if (reset && state.resetEmailSent) {
-                Text(stringResource(R.string.auth_reset_sent))
-                Button(onClick = { onAction(AuthFormAction.ModeChanged(AuthMode.SignIn)) }) {
-                    Text(stringResource(R.string.auth_done))
-                }
             } else {
-                if (reset) Text(stringResource(R.string.auth_reset_help))
-                if (state.mode == AuthMode.SignUp)
+                Reveal(reset) {
+                    Text(stringResource(R.string.auth_reset_help), Modifier.padding(bottom = 16.dp))
+                }
+                Reveal(state.mode == AuthMode.SignUp) {
                     IndigoTextField(
                         value = state.name,
                         onValueChange = { onAction(AuthFormAction.NameChanged(it)) },
                         label = stringResource(R.string.auth_name),
                         enabled = !state.isLoading,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
                         keyboardOptions =
                             KeyboardOptions(
                                 capitalization = KeyboardCapitalization.Words,
@@ -138,6 +155,7 @@ fun AuthContent(state: AuthFormState, onAction: (AuthFormAction) -> Unit, onBack
                         keyboardActions =
                             KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }),
                     )
+                }
                 IndigoTextField(
                     value = state.email,
                     onValueChange = { onAction(AuthFormAction.EmailChanged(it)) },
@@ -159,14 +177,14 @@ fun AuthContent(state: AuthFormState, onAction: (AuthFormAction) -> Unit, onBack
                             onGo = { submit() },
                         ),
                 )
-                if (!reset)
+                Reveal(!reset) {
                     PasswordField(
                         value = state.password,
                         onValueChange = { onAction(AuthFormAction.PasswordChanged(it)) },
                         label = stringResource(R.string.auth_password),
                         enabled = !state.isLoading,
                         modifier =
-                            Modifier.fillMaxWidth().semantics {
+                            Modifier.fillMaxWidth().padding(top = 16.dp).semantics {
                                 contentType =
                                     if (state.mode == AuthMode.SignUp) ContentType.NewPassword
                                     else ContentType.Password
@@ -178,13 +196,16 @@ fun AuthContent(state: AuthFormState, onAction: (AuthFormAction) -> Unit, onBack
                             ),
                         keyboardActions = KeyboardActions(onGo = { submit() }),
                     )
-                if (state.mode == AuthMode.SignIn)
+                }
+                Reveal(state.mode == AuthMode.SignIn) {
                     TextButton(
                         onClick = { onAction(AuthFormAction.ModeChanged(AuthMode.ForgotPassword)) },
+                        modifier = Modifier.padding(top = 16.dp),
                         enabled = !state.isLoading,
                     ) {
                         Text(stringResource(R.string.auth_forgot_password))
                     }
+                }
                 PrimaryButton(
                     text =
                         stringResource(
@@ -196,19 +217,29 @@ fun AuthContent(state: AuthFormState, onAction: (AuthFormAction) -> Unit, onBack
                     onClick = submit,
                     enabled = state.canSubmit,
                     loading = state.isLoading,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
                 )
-                if (state.failed)
-                    ErrorText(state.errorMessage ?: stringResource(R.string.auth_generic_error))
-                if (state.unverifiedEmail != null && !state.verificationEmailSent)
+                RevealError(
+                    (state.errorMessage ?: stringResource(R.string.auth_generic_error)).takeIf {
+                        state.failed
+                    },
+                    Modifier.padding(top = 16.dp),
+                )
+                Reveal(state.unverifiedEmail != null && !state.verificationEmailSent) {
                     TextButton(
                         onClick = { onAction(AuthFormAction.ResendVerification) },
+                        modifier = Modifier.padding(top = 16.dp),
                         enabled = !state.isLoading,
                     ) {
                         Text(stringResource(R.string.auth_resend))
                     }
-                if (state.verificationEmailSent)
-                    Text(stringResource(R.string.auth_verification_sent))
+                }
+                Reveal(state.verificationEmailSent) {
+                    Text(
+                        stringResource(R.string.auth_verification_sent),
+                        Modifier.padding(top = 16.dp),
+                    )
+                }
             }
         }
     }

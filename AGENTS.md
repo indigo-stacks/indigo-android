@@ -84,6 +84,16 @@ in root. Module-only dependencies stay in the module build file.
 - Use shared `IndigoTextField`, `PasswordField`, and `PrimaryButton`. Keep IME
   actions and autofill semantics. Put user-facing text in string resources and
   label icon buttons. Preview-only sample text can remain inline.
+- Take surface colors, shadows, and shapes from `IndigoDepth`. Give each `Scaffold`
+  `containerColor = IndigoDepth.screen`. Use `RaisedCard`, `RowGroup`, and
+  `SlidingSegments` in place of dividers, flat rows, and filter chips. A higher surface
+  is always lighter. Shadows use `softShadow`; menus keep the platform shadow.
+- Take timing from `IndigoMotion`. Use `Reveal`, `RevealError`, and `Appear` for content
+  that comes and goes, with spacing inside them. Motion that follows a back gesture is
+  linear. Check new motion with the animator duration scale at 0.
+- Mark a list card with `sharedCard(key)` and its route with `opensFromCard(key)` in root to
+  open the page from the card. Only single-pane windows play that transition. Keep the entry
+  provider and the decorators in root remembered; new instances cut a back gesture short.
 - Use explicit imports, `java.time.Instant`, and `java.util.UUID`. Serialize UUIDs
   in lowercase. Notes are sorted by `updatedAt ?: createdAt`, newest first.
 - API error text is `ApiException.body?.message`, otherwise a generic resource;
@@ -140,8 +150,8 @@ as a symlink to this file. Do not change public repository contracts without
 checking all features and testing fakes.
 
 Keep the brand color schemes in the `components` module (`IndigoColors.kt`).
-Keep the app's light and night `window_background` colors in sync with the brand backgrounds
-so the splash and first Compose frame match. The app and previews use static colors by default. Opt in to dynamic color at the app's `IndigoTheme`
+Keep the app's light and night `window_background` colors in sync with `IndigoDepth.screen`
+(`surfaceContainer` in light, `surface` in dark) so the splash and first Compose frame match. The app and previews use static colors by default. Opt in to dynamic color at the app's `IndigoTheme`
 call, not in individual screens or previews.
 
 ## Resource names

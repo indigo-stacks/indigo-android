@@ -1,7 +1,6 @@
 package com.example.indigo.feature.noteslist
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
@@ -20,9 +20,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -31,8 +32,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +45,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -58,10 +62,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.example.indigo.components.Appear
 import com.example.indigo.components.EmptyState
 import com.example.indigo.components.ErrorText
+import com.example.indigo.components.IndigoDepth
 import com.example.indigo.components.IndigoTheme
 import com.example.indigo.components.LoadingIndicator
+import com.example.indigo.components.RaisedCard
+import com.example.indigo.components.Reveal
+import com.example.indigo.components.sharedCard
+import com.example.indigo.components.softShadow
 import com.example.indigo.core.model.Note
 import java.time.Duration
 import java.time.Instant
@@ -134,10 +144,32 @@ fun NotesListContent(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val newNoteLabel = stringResource(R.string.notes_list_new_note)
+    val list = rememberLazyListState()
+    val barState = rememberTopAppBarState()
+    val bar =
+        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+            state = barState,
+            // A short list fits below the expanded title, so do not collapse it for nothing. More
+            // fits below a collapsed title, so always let that one expand again.
+            canScroll = {
+                list.canScrollForward || list.canScrollBackward || barState.heightOffset < 0f
+            },
+        )
+    val firstNote = state.notes.firstOrNull()?.id
+    DisposableEffect(firstNote) {
+        // A list follows its first row, which would hide a note that is added above it.
+        if (list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0)
+            list.requestScrollToItem(0)
+        onDispose {}
+    }
     Scaffold(
+        Modifier.nestedScroll(bar.nestedScrollConnection),
+        containerColor = IndigoDepth.screen,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
+            LargeTopAppBar(
+                colors = IndigoDepth.appBarColors(),
+                scrollBehavior = bar,
                 title = { Text(stringResource(R.string.notes_list_notes_title)) },
                 actions = {
                     IconButton(onClick = onAccountClick) {
@@ -151,42 +183,60 @@ fun NotesListContent(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.semantics { contentDescription = newNoteLabel },
+                modifier =
+                    Modifier.softShadow(
+                            IndigoDepth.ButtonElevation,
+                            FloatingActionButtonDefaults.extendedFabShape,
+                        )
+                        .semantics { contentDescription = newNoteLabel },
                 onClick = onNewNote,
                 icon = { Icon(Icons.Default.Add, null) },
                 text = { Text(newNoteLabel) },
+                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
             )
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (state.hasError) {
-                ErrorText(
-                    stringResource(R.string.notes_list_notes_error),
-                    Modifier.padding(horizontal = 16.dp),
-                )
-                TextButton(onClick = { onAction(NotesListAction.Retry) }) {
-                    Text(stringResource(R.string.notes_list_retry))
+            Reveal(state.hasError) {
+                Column {
+                    ErrorText(
+                        stringResource(R.string.notes_list_notes_error),
+                        Modifier.padding(horizontal = 16.dp),
+                    )
+                    TextButton(onClick = { onAction(NotesListAction.Retry) }) {
+                        Text(stringResource(R.string.notes_list_retry))
+                    }
                 }
             }
-            when {
-                state.isLoading -> LoadingIndicator(Modifier.fillMaxSize())
-                state.notes.isEmpty() ->
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        EmptyState(
-                            stringResource(R.string.notes_list_no_notes),
-                            stringResource(R.string.notes_list_no_notes_description),
-                        )
-                    }
-                else ->
-                    LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
-                        items(state.notes, key = { it.id.toString() }) { note ->
-                            NoteRow(
-                                note,
-                                { onOpenNote(note.id) },
-                                { onAction(NotesListAction.Delete(note)) },
-                            )
-                            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                state = list,
+                contentPadding =
+                    PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                // Inside the list, so a drag still expands the title when there are no notes.
+                if (state.isLoading || state.notes.isEmpty())
+                    item(key = "status") {
+                        Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                            if (state.isLoading) LoadingIndicator()
+                            else
+                                Appear {
+                                    EmptyState(
+                                        stringResource(R.string.notes_list_no_notes),
+                                        stringResource(R.string.notes_list_no_notes_description),
+                                    )
+                                }
                         }
+                    }
+                else
+                    items(state.notes, key = { it.id.toString() }) { note ->
+                        NoteCard(
+                            note,
+                            { onOpenNote(note.id) },
+                            { onAction(NotesListAction.Delete(note)) },
+                            Modifier.animateItem().sharedCard(note.id.toString()),
+                        )
                     }
             }
         }
@@ -194,60 +244,67 @@ fun NotesListContent(
 }
 
 @Composable
-private fun NoteRow(note: Note, onClick: () -> Unit, onDelete: () -> Unit) {
+private fun NoteCard(
+    note: Note,
+    onClick: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var menuOpen by remember { mutableStateOf(false) }
     val actionsLabel = stringResource(R.string.notes_list_note_actions)
     val deleteLabel = stringResource(R.string.notes_list_delete_note)
-    Row(
-        Modifier.fillMaxWidth()
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = { menuOpen = true },
-                onLongClickLabel = actionsLabel,
-            )
-            .semantics {
-                customActions =
-                    listOf(
-                        CustomAccessibilityAction(deleteLabel) {
-                            onDelete()
-                            true
-                        }
-                    )
-            }
-            .padding(start = 16.dp, top = 16.dp, bottom = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    RaisedCard(
+        modifier.fillMaxWidth().semantics {
+            customActions =
+                listOf(
+                    CustomAccessibilityAction(deleteLabel) {
+                        onDelete()
+                        true
+                    }
+                )
+        },
+        onClick = onClick,
+        onLongClick = { menuOpen = true },
+        onLongClickLabel = actionsLabel,
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                note.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (note.body.isNotEmpty())
+        Row(
+            Modifier.padding(start = 16.dp, top = 16.dp, bottom = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    note.body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    note.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-            Text(
-                relativeDate(note.updatedAt ?: note.createdAt),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Box {
-            IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, actionsLabel) }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text(deleteLabel) },
-                    onClick = {
-                        menuOpen = false
-                        onDelete()
-                    },
+                if (note.body.isNotEmpty())
+                    Text(
+                        note.body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                Text(
+                    relativeDate(note.updatedAt ?: note.createdAt),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            Box {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Default.MoreVert, actionsLabel)
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(deleteLabel) },
+                        onClick = {
+                            menuOpen = false
+                            onDelete()
+                        },
+                    )
+                }
             }
         }
     }
