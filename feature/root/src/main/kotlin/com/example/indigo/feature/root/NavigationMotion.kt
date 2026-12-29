@@ -6,6 +6,7 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -176,8 +177,8 @@ internal fun SceneTransition.backTransition(): ContentTransform =
     else sharedAxis(direction = -1)
 
 /**
- * The gesture drives this one. The page shrinks away from the edge that the finger holds, and stays
- * inside the opposite one.
+ * The gesture drives this one, so it is linear: a curve would run ahead of the finger. The page
+ * shrinks away from the edge that the finger holds, and stays inside the opposite one.
  */
 internal fun SceneTransition.predictiveBackTransition(edge: Int): ContentTransform {
     if (initialState.opensFromCard) return backTransition()
@@ -186,8 +187,10 @@ internal fun SceneTransition.predictiveBackTransition(edge: Int): ContentTransfo
         return EnterTransition.None togetherWith fadeOut(snap(delayMillis = IndigoMotion.Transform))
     val direction = if (edge == NavigationEvent.EDGE_RIGHT) -1 else 1
     return EnterTransition.None togetherWith
-        (scaleOut(tween(IndigoMotion.Transform), targetScale = 0.9f) +
-            slideOutHorizontally(tween(IndigoMotion.Transform)) { direction * it / 25 } +
+        (scaleOut(tween(IndigoMotion.Transform, easing = LinearEasing), targetScale = 0.9f) +
+            slideOutHorizontally(tween(IndigoMotion.Transform, easing = LinearEasing)) {
+                direction * it / 25
+            } +
             // Two readable pages must not overlap under the finger, so the fade waits for the end.
             fadeOut(tween(GestureFade, delayMillis = IndigoMotion.Transform - GestureFade)))
 }
