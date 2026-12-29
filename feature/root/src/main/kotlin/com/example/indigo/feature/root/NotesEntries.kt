@@ -36,7 +36,11 @@ fun EntryProviderScope<NavKey>.notesEntries(
         onOpenNote = { backStack.openEditor(NoteEditorRoute(it.toString())) },
         onNoteDeleted = { backStack.remove(NoteEditorRoute(it.toString())) },
     )
-    noteEditorEntry(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+    noteEditorEntry(
+        metadata = { route ->
+            ListDetailSceneStrategy.detailPane() + route.noteId?.let(::opensFromCard).orEmpty()
+        }
+    ) { route ->
         backStack.remove(route)
     }
 }

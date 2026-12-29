@@ -16,11 +16,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,17 +34,20 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.example.indigo.components.ErrorText
+import com.example.indigo.components.IndigoDepth
 import com.example.indigo.components.IndigoTextField
 import com.example.indigo.components.IndigoTheme
 import com.example.indigo.components.LoadingIndicator
 import com.example.indigo.components.PrimaryButton
+import com.example.indigo.components.Reveal
+import com.example.indigo.components.RevealError
 import java.util.UUID
 import kotlinx.serialization.Serializable
 
 @Serializable data class NoteEditorRoute(val noteId: String? = null) : NavKey
 
 fun EntryProviderScope<NavKey>.noteEditorEntry(
-    metadata: Map<String, Any>,
+    metadata: (NoteEditorRoute) -> Map<String, Any>,
     onBack: (NoteEditorRoute) -> Unit,
 ) {
     entry<NoteEditorRoute>(metadata = metadata) { route ->
@@ -70,9 +75,14 @@ fun NoteEditorScreen(onBack: () -> Unit, viewModel: NoteEditorViewModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteEditorContent(state: NoteEditorState, onAction: (NoteEditorAction) -> Unit) {
+    val bar = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
+        Modifier.nestedScroll(bar.nestedScrollConnection),
+        containerColor = IndigoDepth.screen,
         topBar = {
             TopAppBar(
+                colors = IndigoDepth.appBarColors(),
+                scrollBehavior = bar,
                 title = {
                     Text(
                         stringResource(
@@ -98,7 +108,7 @@ fun NoteEditorContent(state: NoteEditorState, onAction: (NoteEditorAction) -> Un
                     )
                 },
             )
-        }
+        },
     ) { padding ->
         if (state.isLoading) LoadingIndicator(Modifier.fillMaxSize().padding(padding))
         else
@@ -107,43 +117,49 @@ fun NoteEditorContent(state: NoteEditorState, onAction: (NoteEditorAction) -> Un
                     .padding(padding)
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(16.dp)
             ) {
-                if (state.hasError) {
-                    ErrorText(stringResource(R.string.note_editor_editor_error))
-                    if (state.loadFailed)
-                        TextButton(onClick = { onAction(NoteEditorAction.Retry) }) {
-                            Text(stringResource(R.string.note_editor_retry))
+                Reveal(state.hasError) {
+                    Column(Modifier.padding(bottom = 16.dp)) {
+                        ErrorText(stringResource(R.string.note_editor_editor_error))
+                        if (state.loadFailed)
+                            TextButton(onClick = { onAction(NoteEditorAction.Retry) }) {
+                                Text(stringResource(R.string.note_editor_retry))
+                            }
+                    }
+                }
+                RevealError(
+                    stringResource(R.string.note_editor_missing_note).takeIf { state.isMissing },
+                    Modifier.padding(bottom = 16.dp),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    IndigoTextField(
+                        state.title,
+                        { onAction(NoteEditorAction.TitleChanged(it)) },
+                        stringResource(R.string.note_editor_title),
+                        Modifier.fillMaxWidth(),
+                        enabled = !state.isSaving && !state.isMissing && !state.loadFailed,
+                    )
+                    IndigoTextField(
+                        state.body,
+                        { onAction(NoteEditorAction.BodyChanged(it)) },
+                        stringResource(R.string.note_editor_content),
+                        Modifier.fillMaxWidth().heightIn(min = 240.dp),
+                        enabled = !state.isSaving && !state.isMissing && !state.loadFailed,
+                        singleLine = false,
+                    )
+                    if (state.isEditing)
+                        TextButton(
+                            onClick = { onAction(NoteEditorAction.Delete) },
+                            enabled = !state.isSaving && !state.isMissing && !state.loadFailed,
+                            colors =
+                                ButtonDefaults.textButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error
+                                ),
+                        ) {
+                            Text(stringResource(R.string.note_editor_delete_note))
                         }
                 }
-                if (state.isMissing) ErrorText(stringResource(R.string.note_editor_missing_note))
-                IndigoTextField(
-                    state.title,
-                    { onAction(NoteEditorAction.TitleChanged(it)) },
-                    stringResource(R.string.note_editor_title),
-                    Modifier.fillMaxWidth(),
-                    enabled = !state.isSaving && !state.isMissing && !state.loadFailed,
-                )
-                IndigoTextField(
-                    state.body,
-                    { onAction(NoteEditorAction.BodyChanged(it)) },
-                    stringResource(R.string.note_editor_content),
-                    Modifier.fillMaxWidth().heightIn(min = 240.dp),
-                    enabled = !state.isSaving && !state.isMissing && !state.loadFailed,
-                    singleLine = false,
-                )
-                if (state.isEditing)
-                    TextButton(
-                        onClick = { onAction(NoteEditorAction.Delete) },
-                        enabled = !state.isSaving && !state.isMissing && !state.loadFailed,
-                        colors =
-                            ButtonDefaults.textButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error
-                            ),
-                    ) {
-                        Text(stringResource(R.string.note_editor_delete_note))
-                    }
             }
     }
 }
